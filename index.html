@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ಆರಂಭಿಕ ಸಾಕ್ಷರತೆ ಮತ್ತು ಸಂಖ್ಯಾಜ್ಞಾನ (FLN) ದಾಖಲಾತಿ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF7EC;
+    --paper-dark:#F2EADA;
+    --ink:#26241F;
+    --ink-soft:#5B564C;
+    --indigo:#1E3A5F;
+    --indigo-deep:#152A46;
+    --gold:#D9A441;
+    --gold-deep:#B9822A;
+    --green:#3FA66B;
+    --green-bg:#E4F5EA;
+    --yellow:#D9A441;
+    --yellow-bg:#FBF0D9;
+    --teal:#2E9E9E;
+    --teal-bg:#E1F4F3;
+    --orange:#DD7A3C;
+    --orange-bg:#FCEADB;
+    --bb:#D65C5C;
+    --b:#E3A23C;
+    --p:#2E9E9E;
+    --a:#3FA66B;
+    --line:#E2D9C4;
+    --shadow: 0 2px 10px rgba(30,58,95,.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: linear-gradient(180deg,var(--paper) 0%, var(--paper-dark) 100%);
+    color:var(--ink);
+    font-family:'Noto Sans Kannada','Noto Sans',sans-serif;
+    padding:18px;
+    min-height:100vh;
+  }
+  h1,h2,h3,.brand,.tab-btn,.section-title{font-family:'Baloo Tamma 2','Noto Sans Kannada',sans-serif;}
+
+  /* ---------- Top shell ---------- */
+  .app{max-width:1500px;margin:0 auto;}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    background:linear-gradient(120deg,var(--indigo) 0%, var(--indigo-deep) 100%);
+    border-radius:18px;padding:16px 22px;box-shadow:var(--shadow);color:#fff;margin-bottom:16px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .badge{
+    width:44px;height:44px;border-radius:12px;background:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--indigo-deep);font-size:18px;flex:none;
+    box-shadow:0 3px 0 var(--gold-deep);
+  }
+  .brand h1{margin:0;font-size:20px;font-weight:700;line-height:1.25;}
+  .brand p{margin:2px 0 0;font-size:12.5px;opacity:.85;font-family:'Noto Sans Kannada';}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .tab-btn{
+    border:none;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#fff;transition:.15s;
+  }
+  .tab-btn.active{background:var(--gold);color:var(--indigo-deep);box-shadow:0 3px 0 var(--gold-deep);}
+  .tab-btn:not(.active):hover{background:rgba(255,255,255,.22);}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+  .btn{
+    border:none;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;gap:7px;font-family:inherit;transition:.15s;box-shadow:0 2px 0 rgba(0,0,0,.12);
+  }
+  .btn-primary{background:var(--indigo);color:#fff;}
+  .btn-primary:hover{background:var(--indigo-deep);}
+  .btn-gold{background:var(--gold);color:var(--indigo-deep);}
+  .btn-gold:hover{background:var(--gold-deep);color:#fff;}
+  .btn-outline{background:#fff;color:var(--indigo);border:1.5px solid var(--line);}
+  .btn-outline:hover{border-color:var(--indigo);}
+  .btn-danger{background:#fff;color:var(--bb);border:1.5px solid #F1C9C9;}
+  .btn-danger:hover{background:var(--bb);color:#fff;}
+  .btn-filter{background:#fff;color:var(--indigo-deep);border:1.5px solid var(--line);}
+  .btn-filter.active-filter{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  
+  .save-indicator{font-size:13px;color:var(--green);font-weight:600;opacity:0;transition:opacity .3s;display:flex;align-items:center;gap:5px;}
+  .save-indicator.show{opacity:1;}
+
+  .card{
+    background:#fff;border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px;border:1px solid var(--line);
+  }
+  .section-title{font-size:16px;font-weight:700;color:var(--indigo);margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .section-title .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block;}
+
+  .grid{display:grid;gap:14px;}
+  .grid-5{grid-template-columns:repeat(5,1fr);}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:1000px){.grid-5,.grid-4,.grid-3{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.grid-5,.grid-4,.grid-3{grid-template-columns:1fr;}}
+
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);
+    background:var(--paper);font-family:inherit;font-size:14px;color:var(--ink);
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--indigo);background:#fff;}
+
+  /* ---------- Table ---------- */
+  .table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);}
+  table.fln{border-collapse:collapse;width:100%;min-width:1300px;background:#fff;}
+  table.fln th, table.fln td{border:1px solid var(--line);text-align:center;padding:6px 4px;font-size:12.5px;}
+  table.fln thead th{color:#fff;font-weight:700;}
+  .grp-o{background:var(--green);} .grp-o2{background:var(--green-bg);color:var(--ink)!important;}
+  .grp-r{background:var(--yellow);} .grp-r2{background:var(--yellow-bg);color:var(--ink)!important;}
+  .grp-w{background:var(--teal);} .grp-w2{background:var(--teal-bg);color:var(--ink)!important;}
+  .grp-n{background:var(--orange);} .grp-n2{background:var(--orange-bg);color:var(--ink)!important;}
+  .grp-plain{background:var(--indigo);}
+  .col-serial{width:34px;background:var(--paper-dark);font-weight:700;}
+  .col-name{min-width:150px;text-align:left;}
+  .col-name input{border:none;background:transparent;padding:4px;font-size:13px;width:100%;}
+  .col-name input:focus{background:var(--paper);border-radius:6px;}
+  td.markcell{padding:2px;}
+  td.markcell select{
+    width:100%;border:none;background:transparent;font-weight:700;font-size:12.5px;padding:5px 2px;text-align:center;
+    -webkit-appearance:none;appearance:none;cursor:pointer;border-radius:6px;
+  }
+  select.mk-BB{color:var(--bb);} select.mk-B{color:var(--b);} select.mk-P{color:var(--p);} select.mk-A{color:var(--a);}
+  select.mk-empty{color:#B9B2A2;}
+  td.markcell select:focus{background:var(--paper-dark);}
+  .datecell input{border:none;background:transparent;font-size:11px;padding:4px;width:100%;}
+  tr.stu-row:nth-child(even) td{background:#FCFAF3;}
+  .del-btn{
+    background:none;border:none;color:var(--bb);cursor:pointer;font-size:15px;font-weight:800;line-height:1;
+  }
+  tfoot td{font-weight:700;background:var(--paper-dark);}
+  tfoot tr.sum-BB td.sumval{color:var(--bb);}
+  tfoot tr.sum-B td.sumval{color:var(--b);}
+  tfoot tr.sum-P td.sumval{color:var(--p);}
+  tfoot tr.sum-A td.sumval{color:var(--a);}
+  tfoot .sum-label{text-align:left;padding-left:10px;}
+
+  .legend{
+    margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.9;background:var(--paper);
+    border-radius:12px;padding:12px 16px;border:1px dashed var(--line);
+  }
+  .legend b{color:var(--indigo);}
+  .legend .chip{display:inline-flex;align-items:center;gap:5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;font-size:11.5px;}
+  .chip-BB{background:#FBE4E4;color:var(--bb);} .chip-B{background:#FCEFD9;color:var(--b);}
+  .chip-P{background:#DFF3F2;color:var(--p);} .chip-A{background:#E1F5E8;color:var(--a);}
+
+  .add-row-bar{padding:10px;text-align:center;background:var(--paper);}
+
+  /* ---------- Page 2 : outcomes ---------- */
+  .outcomes-head{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+    background:linear-gradient(120deg,#fff, var(--paper));border:1px solid var(--line);border-radius:16px;
+    padding:16px 20px;margin-bottom:16px;
+  }
+  .outcomes-head .field{min-width:200px;flex:1;}
+  .outcomes-title{text-align:center;margin:6px 0 18px;}
+  .outcomes-title h2{margin:0;font-size:24px;color:var(--indigo);font-weight:800;}
+  .outcomes-title span{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .outcomes-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:900px){.outcomes-cols{grid-template-columns:1fr;}}
+  .outcome-panel{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;}
+  .outcome-panel .panel-head{padding:12px 16px;color:#fff;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;}
+  .outcome-panel.kannada .panel-head{background:linear-gradient(90deg,var(--green),#2f8a56);}
+  .outcome-panel.math .panel-head{background:linear-gradient(90deg,var(--orange),#c4632c);}
+  .outcome-list{list-style:none;margin:0;padding:10px;}
+  .outcome-item{display:flex;gap:10px;padding:8px 8px;border-radius:10px;align-items:flex-start;}
+  .outcome-item:nth-child(odd){background:var(--paper);}
+  .outcome-code{
+    flex:none;width:38px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:11.5px;color:#fff;margin-top:2px;
+  }
+  .outcome-panel.kannada .outcome-code{background:var(--green);}
+  .outcome-panel.math .outcome-code{background:var(--orange);}
+  .outcome-item textarea{
+    flex:1;border:1px dashed var(--line);background:#fff;border-radius:8px;padding:6px 8px;font-size:13px;
+    resize:vertical;min-height:36px;line-height:1.5;
+  }
+  .outcome-item textarea:focus{border-style:solid;border-color:var(--indigo);}
+
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:8px;}
+
+  footer.app-footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin:20px 0 6px;}
+
+  /* ---------- Print ---------- */
+  @page{ size: A4 landscape; margin: 8mm; }
+  @media print{
+    body{background:#fff;padding:0;}
+    .topbar,.toolbar,.tabs,.btn,.del-btn,.add-row-bar,.hint{display:none !important;}
+    .card{box-shadow:none;border:1px solid #ccc;border-radius:0;margin:0;padding:8px;}
+    .page1-only, .page2-only{display:none;}
+    body.printing-page1 .page1-only{display:block;}
+    body.printing-page2 .page2-only{display:block;}
+    table.fln{min-width:0;font-size:10px;}
+    .outcome-item textarea{border:none;background:transparent;padding:2px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">FLN</div>
+      <div>
+        <h1>ಆರಂಭಿಕ ಸಾಕ್ಷರತೆ ಮತ್ತು ಸಂಖ್ಯಾಜ್ಞಾನ ದಾಖಲಾತಿ</h1>
+        <p>ಶಾಲಾ ಹಂತ · ಅನುಬಂಧ 4-(1)</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn1" onclick="showPage(1)">📋 ಪುಟ 1 · ದಾಖಲಾತಿ ಪಟ್ಟಿ</button>
+      <button class="tab-btn" id="tabBtn2" onclick="showPage(2)">📖 ಪುಟ 2 · ಕಲಿಕಾ ಫಲಗಳ ಪಟ್ಟಿ</button>
+    </div>
+  </div>
+
+  <!-- ================= PAGE 1 ================= -->
+  <div id="page1" class="page1-only">
+    <div class="toolbar">
+      <button class="btn btn-gold" onclick="addStudent()">➕ ವಿದ್ಯಾರ್ಥಿ ಸೇರಿಸಿ</button>
+      <button class="btn btn-outline" onclick="printPage(1)">🖨️ ಪ್ರಿಂಟ್ (A4 ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್)</button>
+      <button class="btn btn-danger" onclick="resetAll()">♻️ ರೀಸೆಟ್</button>
+      <span class="save-indicator" id="saveIndicator1">✓ ಸ್ವಯಂ ಉಳಿಸಲಾಗಿದೆ</span>
+    </div>
+
+    <!-- Filter toolbar for teachers -->
+    <div class="toolbar" style="background:var(--paper); padding:10px 14px; border-radius:12px; border:1px solid var(--line);">
+      <span style="font-size:13px; font-weight:700; color:var(--indigo);">ವಿಷಯದ ವೀಕ್ಷಣೆ (View):</span>
+      <button class="btn btn-filter active-filter" id="filterAll" onclick="setViewMode('all')">ಎಲ್ಲವೂ (ಕನ್ನಡ + ಗಣಿತ)</button>
+      <button class="btn btn-filter" id="filterKannada" onclick="setViewMode('kannada')">ಕನ್ನಡ ಮಾತ್ರ (1-9)</button>
+      <button class="btn btn-filter" id="filterMath" onclick="setViewMode('math')">ಗಣಿತ ಮಾತ್ರ (10-17)</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="dot"></span> ಶಾಲಾ ಮಾಹಿತಿ</div>
+      <div class="grid grid-5">
+        <div><label>ಶಾಲೆಯ ಹೆಸರು</label><input type="text" id="schName" placeholder="ಶಾಲೆಯ ಹೆಸರು ನಮೂದಿಸಿ"></div>
+        <div><label>ಕ್ಲಸ್ಟರ್</label><input type="text" id="schCluster" placeholder="ಕ್ಲಸ್ಟರ್"></div>
+        <div><label>ತಾಲೂಕು</label><input type="text" id="schTaluk" placeholder="ತಾಲೂಕು"></div>
+        <div><label>ಜಿಲ್ಲೆ</label><input type="text" id="schDistrict" placeholder="ಜಿಲ್ಲೆ"></div>
+        <div><label>ಶೈಕ್ಷಣಿಕ ವರ್ಷ</label><input type="text" id="schYear" placeholder="ಉದಾ: 2026-27"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="dot"></span> ತರಗತಿ, ಶಿಕ್ಷಕರು ಮತ್ತು ತಿಂಗಳು</div>
+      <div class="grid grid-5">
+        <div>
+          <label>ತರಗತಿ</label>
+          <select id="cls">
+            <option value="">ಆಯ್ಕೆ ಮಾಡಿ</option>
+          </select>
+        </div>
+        <div><label>ಶಿಕ್ಷಕರ ಹೆಸರು (ಕನ್ನಡ · 1-9)</label><input type="text" id="teacherK" placeholder="ಕನ್ನಡ ಶಿಕ್ಷಕರ ಹೆಸರು"></div>
+        <div><label>ಶಿಕ್ಷಕರ ಹೆಸರು (ಗಣಿತ · 10-17)</label><input type="text" id="teacherM" placeholder="ಗಣಿತ ಶಿಕ್ಷಕರ ಹೆಸರು"></div>
+        <div>
+          <label>ತಿಂಗಳು</label>
+          <select id="month">
+            <option value="">ಆಯ್ಕೆ ಮಾಡಿ</option>
+            <option>ಜನವರಿ</option><option>ಫೆಬ್ರುವರಿ</option><option>ಮಾರ್ಚ್</option><option>ಏಪ್ರಿಲ್</option>
+            <option>ಮೇ</option><option>ಜೂನ್</option><option>ಜುಲೈ</option><option>ಆಗಸ್ಟ್</option>
+            <option>ಸೆಪ್ಟೆಂಬರ್</option><option>ಅಕ್ಟೋಬರ್</option><option>ನವೆಂಬರ್</option><option>ಡಿಸೆಂಬರ್</option>
+          </select>
+        </div>
+        <div></div>
+      </div>
+      <div class="grid grid-4" style="margin-top:14px;">
+        <div><label>ದಾಖಲಾದ ಒಟ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ</label><input type="number" id="enrolled" min="0"></div>
+        <div><label>FLN ಸಾಧಿಸಿದ ಒಟ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ</label><input type="number" id="achieved" min="0"></div>
+        <div><label>ದಿನಾಂಕ</label><input type="date" id="recordDate"></div>
+        <div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="dot"></span> ವಿದ್ಯಾರ್ಥಿಗಳ ಕಲಿಕಾ ಫಲ ದಾಖಲಾತಿ</div>
+      <div class="table-wrap">
+        <table class="fln" id="dataTable">
+          <thead>
+            <tr>
+              <th class="grp-plain" rowspan="3">#</th>
+              <th class="grp-plain col-name" rowspan="3">ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು</th>
+              <th class="grp-o kannada-col" colspan="4">FL ಕಲಿಕಾ ಫಲ — ಮೌಖಿಕ &amp; ಓದುವಿಕೆ ಪೂರ್ವ (O)</th>
+              <th class="grp-r kannada-col" colspan="3">ಓದುವುದು (R)</th>
+              <th class="grp-w kannada-col" colspan="2">ಬರೆಯುವುದು (W)</th>
+              <th class="grp-n math-col" colspan="8">FN ಕಲಿಕಾ ಫಲ — ಸಂಖ್ಯಾಶಾಸ್ತ್ರ (N)</th>
+              <th class="grp-plain" rowspan="3">ಕಾಲ<br>ಮಿತಿ</th>
+              <th class="grp-plain" rowspan="3">ಡಿಲೀಟ್</th>
+            </tr>
+            <tr id="colNumRow"></tr>
+            <tr id="colCodeRow"></tr>
+          </thead>
+          <tbody id="studentBody"></tbody>
+          <tfoot id="summaryFoot"></tfoot>
+        </table>
+      </div>
+      <div class="add-row-bar"><button class="btn btn-gold" onclick="addStudent()">➕ ಇನ್ನೊಬ್ಬ ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಿ</button></div>
+
+      <div class="legend">
+        <b>ಸೂಚನೆ:</b>
+        <span class="chip chip-BB">BB — ಕನಿಷ್ಠ</span>
+        <span class="chip chip-B">B — ಪ್ರಾಥಮಿಕ</span>
+        <span class="chip chip-P">P — ಪ್ರಾವಿಣ್ಯತೆ</span>
+        <span class="chip chip-A">A — ಸುಧಾರಿತ</span>
+        &nbsp; | &nbsp; O – ಮೌಖಿಕ, R – ಓದುವುದು, W – ಬರೆಯುವುದು, N – ಸಂಖ್ಯಾಶಾಸ್ತ್ರ<br>
+        O = ಮಗು ಸ್ವಪ್ರೇರಿತವಾಗಿ ಮಾತನಾಡುತ್ತಿದ್ದರೆ 'O' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
+        R = ಸ್ವಪ್ರೇರಿತವಾಗಿ ನಿರರ್ಗಳವಾಗಿ ಓದುತ್ತಿದ್ದರೆ ಅಳಿಲುತಗೊಂಡಿಗೆ ಓದುತ್ತಿದ್ದರೆ 'R' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
+        W = ಸ್ವಪ್ರೇರಿತವಾಗಿ ಕಲಿಕಾ ಫಲಗಳಿಗನುಗುಣವಾಗಿ ಬರೆಯುತ್ತಿದ್ದರೆ 'W' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
+      </div>
+      <p class="hint">ಪ್ರತಿ ಕಾಲಂನ ಕೆಳಗಿನ ಒಟ್ಟು ಸಾಲುಗಳು (BB / B / P / A) ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಂತೆ ತಾನಾಗಿಯೇ ಲೆಕ್ಕ ಹಾಕಲ್ಪಡುತ್ತವೆ. ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.</p>
+    </div>
+  </div>
+
+  <!-- ================= PAGE 2 ================= -->
+  <div id="page2" class="page2-only" style="display:none;">
+    <div class="toolbar">
+      <button class="btn btn-outline" onclick="printPage(2)">🖨️ ಪ್ರಿಂಟ್ (A4 ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್)</button>
+      <button class="btn btn-danger" onclick="resetOutcomesText()">♻️ ಪಠ್ಯವನ್ನು ಮೂಲಸ್ಥಿತಿಗೆ ಮರಳಿಸಿ</button>
+      <span class="save-indicator" id="saveIndicator2">✓ ಸ್ವಯಂ ಉಳಿಸಲಾಗಿದೆ</span>
+    </div>
+
+    <div class="card">
+      <div class="outcomes-head">
+        <div class="field"><label>ಶಾಲೆಯ ಹೆಸರು</label><input type="text" id="o_schName" placeholder="ಶಾಲೆಯ ಹೆಸರು"></div>
+        <div class="field"><label>ಕ್ಲಸ್ಟರ್</label><input type="text" id="o_schCluster" placeholder="ಕ್ಲಸ್ಟರ್"></div>
+        <div class="field"><label>ಶೈಕ್ಷಣಿಕ ವರ್ಷ</label><input type="text" id="o_schYear" placeholder="ಉದಾ: 2026-27"></div>
+      </div>
+
+      <div class="outcomes-title">
+        <h2>FLN ಕಲಿಕಾ ಫಲಗಳ ಪಟ್ಟಿ (17 LAKSHYAS)</h2>
+        <span>ಆರಂಭಿಕ ಸಾಕ್ಷರತೆ ಮತ್ತು ಸಂಖ್ಯಾಜ್ಞಾನ — ಫಲಗಳ ವಿವರ (ಅಗತ್ಯವಿದ್ದಲ್ಲಿ ಪಠ್ಯವನ್ನು ತಿದ್ದಿ, ಸೇರಿಸಿ)</span>
+      </div>
+
+      <div class="outcomes-cols">
+        <div class="outcome-panel kannada">
+          <div class="panel-head"><span>ಕನ್ನಡ — FL ಕಲಿಕಾ ಫಲ (9)</span><span>O · R · W</span></div>
+          <ul class="outcome-list" id="kannadaList"></ul>
+        </div>
+        <div class="outcome-panel math">
+          <div class="panel-head"><span>ಗಣಿತ — FN ಕಲಿಕಾ ಫಲ (8)</span><span>N</span></div>
+          <ul class="outcome-list" id="mathList"></ul>
+        </div>
+      </div>
+      <p class="hint">ಕೆಲವು ಫಲಗಳ ಪಠ್ಯ ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದು, ಖಾಲಿ / ಭಾಗಶಃ ನಮೂದುಗಳನ್ನು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಅಧಿಕೃತ ಪ್ರತಿಯಿಂದ ಸರಿಪಡಿಸಿಕೊಳ್ಳಿ. ಈ ಪಠ್ಯ ಪೆಟ್ಟಿಗೆಗಳು ಸಂಪೂರ್ಣ ಸಂಪಾದನೀಯ (editable).</p>
+    </div>
+  </div>
+
+  <footer class="app-footer">FLN ದಾಖಲಾತಿ ಪರಿಕರ · ಸ್ಥಳೀಯವಾಗಿ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲ್ಪಡುತ್ತದೆ (ಆಟೋ ಸೇವ್)</footer>
+</div>
+
+<script>
+/* ============ COLUMN DEFINITIONS ============ */
+const COLS = [
+  {n:1,code:'O1',grp:'o',type:'kannada'}, {n:2,code:'O2',grp:'o',type:'kannada'}, {n:3,code:'O3',grp:'o',type:'kannada'}, {n:4,code:'O4',grp:'o',type:'kannada'},
+  {n:5,code:'R1',grp:'r',type:'kannada'}, {n:6,code:'R2',grp:'r',type:'kannada'}, {n:7,code:'R3',grp:'r',type:'kannada'},
+  {n:8,code:'W1',grp:'w',type:'kannada'}, {n:9,code:'W2',grp:'w',type:'kannada'},
+  {n:10,code:'N1',grp:'n',type:'math'}, {n:11,code:'N2',grp:'n',type:'math'}, {n:12,code:'N3',grp:'n',type:'math'}, {n:13,code:'N4',grp:'n',type:'math'},
+  {n:14,code:'N5',grp:'n',type:'math'}, {n:15,code:'N6',grp:'n',type:'math'}, {n:16,code:'N7',grp:'n',type:'math'}, {n:17,code:'N8',grp:'n',type:'math'}
+];
+const LEVELS = ['', 'BB', 'B', 'P', 'A'];
+
+const KANNADA_OUTCOMES = [
+ {code:'1-O', text:'ತರಗತಿಯಲ್ಲಿ ಲಭ್ಯವಿರುವ ಮುದ್ರಿತ ಪಠ್ಯಗಳ ಕುರಿತು ಸಂಭಾಷಣೆ ಮತ್ತು ಮಾತುಕತೆ ನಡೆಸುವರು'},
+ {code:'2-O', text:'ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳುವ ಮೂಲಕ ಸಂಭಾಷಣೆಯಲ್ಲಿ ತೊಡಗುವರು ಮತ್ತು ಇತರರನ್ನು ಆಲಿಸುವರು'},
+ {code:'3-O', text:'ಹಾಡುಗಳು / ಕವನಗಳನ್ನು ಪಠಿಸುವರು'},
+ {code:'4-O', text:'ಕಥೆಗಳು / ಕವಿತೆಗಳು / ಮುದ್ರಣ ಇತ್ಯಾದಿಗಳಲ್ಲಿ ಕಂಡುಬರುವ ಪರಿಚಿತ ಪದಗಳನ್ನು ಪುನರಾವರ್ತಿಸುವರು'},
+ {code:'5-R', text:'ಮಕ್ಕಳ ಸಾಹಿತ್ಯ / ಪಠ್ಯಪುಸ್ತಕದಲ್ಲಿರುವ ಕಥೆಗಳನ್ನು ಓದುವರು ಮತ್ತು ವಿವರಿಸುವರು (ಕಥಿಸುವರು) / ಮತ್ತೆ ಹೇಳುವರು'},
+ {code:'6-R', text:'[ಪಠ್ಯ ಸೇರಿಸಿ] — ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟವಾಗಿದೆ'},
+ {code:'7-R', text:'ವಯೋಮಾನಕ್ಕೆ ಸೂಕ್ತವಾದ 6 ರಿಂದ 8 ವಾಕ್ಯಗಳ ಸರಳ ಪದಗಳಿಂದ ಕೂಡಿದ ಪರಿಚಿತವಲ್ಲದ ಪಠ್ಯವನ್ನು ಗ್ರಹಿಸಿ, ಸ್ಪಷ್ಟತೆ ಮತ್ತು ನಿರರ್ಗಳತೆಯಿಂದ ಓದುವರು'},
+ {code:'8-W', text:'ತಮ್ಮ ತಿಳುವಳಿಕೆ ಮತ್ತು ಭಾವಗಳನ್ನು ವ್ಯಕ್ತಪಡಿಸಲು ಸರಿಯಾದ ಸಣ್ಣ / ಸರಳ ವಾಕ್ಯಗಳನ್ನು ರಚಿಸುವರು'},
+ {code:'9-W', text:'ಸ್ಪಷ್ಟ ಬರವಣಿಗೆಯಿಂದ 4 ರಿಂದ 5 ಸಣ್ಣ ವಾಕ್ಯಗಳನ್ನು ಬರೆಯುವರು'}
+];
+const MATH_OUTCOMES = [
+ {code:'10-N', text:'ವಸ್ತುಗಳನ್ನು ಎಣಿಸುವರು ಮತ್ತು 99 ರ ವರೆಗಿನ ಸಂಖ್ಯೆಗಳ ಹೆಸರನ್ನು ಅಭಿವ್ಯಕ್ತಿಸುವರು / ಹೇಳುವರು'},
+ {code:'11-N', text:'[ಪಠ್ಯ ಸೇರಿಸಿ] — ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟವಾಗಿದೆ'},
+ {code:'12-N', text:'[ಪಠ್ಯ ಸೇರಿಸಿ] — 99 ರವರೆಗಿನ ಸಂಖ್ಯೆಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಫಲ (ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟ)'},
+ {code:'13-N', text:'[ಪಠ್ಯ ಸೇರಿಸಿ] — 2, 3, 4 ರ ಗುಂಪುಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಫಲ (ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟ)'},
+ {code:'14-N', text:'ಎರಡು ಆಯಾಮದ ಆಕೃತಿಗಳಾದ ಆಯತ, ತ್ರಿಭುಜ, ವೃತ್ತ, ಅಂಡಾಕಾರದಂತಹ ಇತ್ಯಾದಿ ಆಕಾರಗಳನ್ನು ಗುರುತಿಸುವರು ಮತ್ತು ವಿವರಿಸುವರು'},
+ {code:'15-N', text:'[ಪಠ್ಯ ಸೇರಿಸಿ] — ಅಳತೆ/ಹೋಲಿಕೆಗೆ ಸಂಬಂಧಿಸಿದ ಫಲ (ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟ)'},
+ {code:'16-N', text:'[ಪಠ್ಯ ಸೇರಿಸಿ] — ವಾರದ ದಿನಗಳು / ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸಂಬಂಧಿಸಿದ ಫಲ (ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಅಸ್ಪಷ್ಟ)'},
+ {code:'17-N', text:'100 ರವರೆಗಿನ ಸಂಖ್ಯೆಗಳನ್ನು ಮುಂದಕ್ಕೆ ಮತ್ತು ಹಿಂದಕ್ಕೆ ಎಣಿಸುವರು (ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಭಾಗಶಃ ಅಸ್ಪಷ್ಟ — ಪರಿಶೀಲಿಸಿ)'}
+];
+
+const STORAGE_KEY = 'fln_tracker_state_v1';
+let state = null;
+let currentViewMode = 'all'; // 'all', 'kannada', 'math'
+
+function defaultState(){
+  return {
+    school:{name:'',cluster:'',taluk:'',district:'',year:''},
+    cls:'', month:'', teacherK:'', teacherM:'', enrolled:'', achieved:'', recordDate:'',
+    students: Array.from({length:10}, (_,i)=>({id:'s'+(i+1), name:'', marks:{}, timeLimit:''})),
+    outcomesHead:{name:'',cluster:'',year:''},
+    outcomesText:{k:KANNADA_OUTCOMES.map(o=>o.text), m:MATH_OUTCOMES.map(o=>o.text)}
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ return JSON.parse(raw); }
+  }catch(e){ console.warn('ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ', e); }
+  return defaultState();
+}
+
+let saveTimer=null;
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      flashSave();
+    }catch(e){ console.warn('ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ', e); }
+  }, 250);
+}
+function flashSave(){
+  ['saveIndicator1','saveIndicator2'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 1200);
+  });
+}
+
+/* ============ INIT ============ */
+function init(){
+  state = loadState();
+  buildClassOptions();
+  buildHeaderRows();
+  bindTopFields();
+  renderStudents();
+  renderOutcomes();
+  bindOutcomeHeadFields();
+  applyTopFieldsFromState();
+  setViewMode('all');
+}
+
+function buildClassOptions(){
+  const sel = document.getElementById('cls');
+  for(let i=1;i<=10;i++){
+    const opt = document.createElement('option');
+    opt.value=i; opt.textContent = i+'ನೇ ತರಗತಿ';
+    sel.appendChild(opt);
+  }
+}
+
+function buildHeaderRows(){
+  const numRow = document.getElementById('colNumRow');
+  const codeRow = document.getElementById('colCodeRow');
+  numRow.innerHTML=''; codeRow.innerHTML='';
+  COLS.forEach(c=>{
+    const th1 = document.createElement('th');
+    th1.className = 'grp-'+c.grp+' col-type-'+c.type;
+    th1.textContent = c.n;
+    numRow.appendChild(th1);
+    
+    const th2 = document.createElement('th');
+    th2.className = 'grp-'+c.grp+'2 col-type-'+c.type;
+    th2.textContent = c.code;
+    codeRow.appendChild(th2);
+  });
+}
+
+function setViewMode(mode){
+  currentViewMode = mode;
+  document.getElementById('filterAll').classList.toggle('active-filter', mode==='all');
+  document.getElementById('filterKannada').classList.toggle('active-filter', mode==='kannada');
+  document.getElementById('filterMath').classList.toggle('active-filter', mode==='math');
+
+  // Handle main group header row spans dynamically if needed, or toggle display via CSS classes
+  const table = document.getElementById('dataTable');
+  table.querySelectorAll('.kannada-col').forEach(el => {
+    el.style.display = (mode === 'math') ? 'none' : '';
+  });
+  table.querySelectorAll('.math-col').forEach(el => {
+    el.style.display = (mode === 'kannada') ? 'none' : '';
+  });
+  
+  // Toggle individual cells
+  table.querySelectorAll('.col-type-kannada').forEach(el => {
+    el.style.display = (mode === 'math') ? 'none' : '';
+  });
+  table.querySelectorAll('.col-type-math').forEach(el => {
+    el.style.display = (mode === 'kannada') ? 'none' : '';
+  });
+}
+
+function bindTopFields(){
+  const map = [
+    ['schName','school','name'],['schCluster','school','cluster'],['schTaluk','school','taluk'],
+    ['schDistrict','school','district'],['schYear','school','year']
+  ];
+  map.forEach(([id,grp,key])=>{
+    const el = document.getElementById(id);
+    el.addEventListener('input', ()=>{ state[grp][key]=el.value; saveState(); });
+  });
+  ['cls','teacherK','teacherM','month','enrolled','achieved','recordDate'].forEach(id=>{
+    const el = document.getElementById(id);
+    const stateKey = id;
+    el.addEventListener(el.tagName==='SELECT' || el.type==='date' ? 'change' : 'input', ()=>{
+      state[stateKey] = el.value; saveState();
+    });
+  });
+}
+
+function applyTopFieldsFromState(){
+  document.getElementById('schName').value = state.school.name||'';
+  document.getElementById('schCluster').value = state.school.cluster||'';
+  document.getElementById('schTaluk').value = state.school.taluk||'';
+  document.getElementById('schDistrict').value = state.school.district||'';
+  document.getElementById('schYear').value = state.school.year||'';
+  document.getElementById('cls').value = state.cls||'';
+  document.getElementById('teacherK').value = state.teacherK||'';
+  document.getElementById('teacherM').value = state.teacherM||'';
+  document.getElementById('month').value = state.month||'';
+  document.getElementById('enrolled').value = state.enrolled||'';
+  document.getElementById('achieved').value = state.achieved||'';
+  document.getElementById('recordDate').value = state.recordDate||'';
+
+  document.getElementById('o_schName').value = state.outcomesHead.name||'';
+  document.getElementById('o_schCluster').value = state.outcomesHead.cluster||'';
+  document.getElementById('o_schYear').value = state.outcomesHead.year||'';
+}
+
+function bindOutcomeHeadFields(){
+  const map=[['o_schName','name'],['o_schCluster','cluster'],['o_schYear','year']];
+  map.forEach(([id,key])=>{
+    const el = document.getElementById(id);
+    el.addEventListener('input', ()=>{ state.outcomesHead[key]=el.value; saveState(); });
+  });
+}
+
+/* ============ STUDENT TABLE ============ */
+function renderStudents(){
+  const tbody = document.getElementById('studentBody');
+  tbody.innerHTML='';
+  state.students.forEach((stu, idx)=>{
+    const tr = document.createElement('tr');
+    tr.className='stu-row';
+    tr.innerHTML = `<td class="col-serial">${idx+1}</td>
+      <td class="col-name"><input type="text" value="${escapeAttr(stu.name)}" placeholder="ಹೆಸರು ಬರೆಯಿರಿ" data-id="${stu.id}" class="nameInput"></td>`;
+    COLS.forEach(c=>{
+      const td = document.createElement('td');
+      td.className = 'markcell col-type-' + c.type;
+      const val = stu.marks[c.n]||'';
+      td.innerHTML = `<select data-id="${stu.id}" data-col="${c.n}" class="markSelect mk-${val||'empty'}">
+        ${LEVELS.map(l=>`<option value="${l}" ${l===val?'selected':''}>${l===''?'—':l}</option>`).join('')}
+      </select>`;
+      tr.appendChild(td);
+    });
+    
+    // Time limit cell at the end of marks (after 17)
+    const timeTd = document.createElement('td');
+    timeTd.className='datecell';
+    timeTd.innerHTML = `<input type="text" placeholder="ಕಾಲಮಿತಿ" value="${escapeAttr(stu.timeLimit||'')}" data-id="${stu.id}" class="timeLimitInput">`;
+    tr.appendChild(timeTd);
+
+    // Delete button cell at the extreme end
+    const delTd = document.createElement('td');
+    delTd.innerHTML = `<button class="del-btn" title="ಅಳಿಸಿ" data-id="${stu.id}">✕</button>`;
+    tr.appendChild(delTd);
+
+    tbody.appendChild(tr);
+  });
+
+  bindStudentEvents();
+  renderSummary();
+  setViewMode(currentViewMode); // maintain view filter state after render
+}
+
+function bindStudentEvents(){
+  document.querySelectorAll('.nameInput').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const stu = findStudent(el.dataset.id);
+      stu.name = el.value; saveState();
+    });
+  });
+  document.querySelectorAll('.timeLimitInput').forEach(el=>{
+    el.addEventListener('input', ()=>{ findStudent(el.dataset.id).timeLimit = el.value; saveState(); });
+  });
+  document.querySelectorAll('.markSelect').forEach(el=>{
+    el.addEventListener('change', ()=>{
+      const stu = findStudent(el.dataset.id);
+      const col = el.dataset.col;
+      if(el.value===''){ delete stu.marks[col]; } else { stu.marks[col] = el.value; }
+      el.className = 'markSelect mk-'+(el.value||'empty');
+      saveState();
+      renderSummary();
+    });
+  });
+  document.querySelectorAll('.del-btn').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(!confirm('ಈ ವಿದ್ಯಾರ್ಥಿಯ ಸಾಲನ್ನು ಅಳಿಸಬೇಕೆ?')) return;
+      state.students = state.students.filter(s=>s.id!==el.dataset.id);
+      saveState();
+      renderStudents();
+    });
+  });
+}
+
+function findStudent(id){ return state.students.find(s=>s.id===id); }
+
+function addStudent(){
+  const nextNo = state.students.length+1;
+  state.students.push({id:'s'+Date.now()+nextNo, name:'', marks:{}, timeLimit:''});
+  saveState();
+  renderStudents();
+}
+
+function renderSummary(){
+  const foot = document.getElementById('summaryFoot');
+  foot.innerHTML='';
+  const levelsToSum = ['BB','B','P','A'];
+  levelsToSum.forEach(lv=>{
+    const tr = document.createElement('tr');
+    tr.className='sum-'+lv;
+    const labelTd = document.createElement('td');
+    labelTd.colSpan=2; labelTd.className='sum-label'; labelTd.textContent='ಒಟ್ಟು '+lv;
+    tr.appendChild(labelTd);
+    COLS.forEach(c=>{
+      const count = state.students.filter(s=>s.marks[c.n]===lv).length;
+      const td = document.createElement('td');
+      td.className = 'sumval col-type-' + c.type;
+      td.textContent = count>0 ? count : '';
+      tr.appendChild(td);
+    });
+    const gapTime = document.createElement('td'); tr.appendChild(gapTime);
+    const gapDel = document.createElement('td'); tr.appendChild(gapDel);
+    foot.appendChild(tr);
+  });
+}
+
+function escapeAttr(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+/* ============ OUTCOMES PAGE ============ */
+function renderOutcomes(){
+  const kList = document.getElementById('kannadaList');
+  const mList = document.getElementById('mathList');
+  kList.innerHTML=''; mList.innerHTML='';
+  KANNADA_OUTCOMES.forEach((o,idx)=>{
+    const li = document.createElement('li');
+    li.className='outcome-item';
+    const text = state.outcomesText.k[idx] ?? o.text;
+    li.innerHTML = `<div class="outcome-code">${o.code}</div><textarea data-idx="${idx}" data-grp="k">${text}</textarea>`;
+    kList.appendChild(li);
+  });
+  MATH_OUTCOMES.forEach((o,idx)=>{
+    const li = document.createElement('li');
+    li.className='outcome-item';
+    const text = state.outcomesText.m[idx] ?? o.text;
+    li.innerHTML = `<div class="outcome-code">${o.code}</div><textarea data-idx="${idx}" data-grp="m">${text}</textarea>`;
+    mList.appendChild(li);
+  });
+  document.querySelectorAll('.outcome-item textarea').forEach(ta=>{
+    ta.addEventListener('input', ()=>{
+      state.outcomesText[ta.dataset.grp][ta.dataset.idx] = ta.value;
+      saveState();
+    });
+  });
+}
+
+function resetOutcomesText(){
+  if(!confirm('ಕಲಿಕಾ ಫಲಗಳ ಪಠ್ಯವನ್ನು ಮೂಲ ಸ್ಥಿತಿಗೆ ಮರಳಿಸಬೇಕೆ? ನಿಮ್ಮ ತಿದ್ದುಪಡಿಗಳು ಅಳಿಸಲ್ಪಡುತ್ತವೆ.')) return;
+  state.outcomesText = {k:KANNADA_OUTCOMES.map(o=>o.text), m:MATH_OUTCOMES.map(o=>o.text)};
+  saveState();
+  renderOutcomes();
+}
+
+/* ============ TABS / PRINT / RESET ============ */
+function showPage(n){
+  document.getElementById('page1').style.display = n===1 ? 'block':'none';
+  document.getElementById('page2').style.display = n===2 ? 'block':'none';
+  document.getElementById('tabBtn1').classList.toggle('active', n===1);
+  document.getElementById('tabBtn2').classList.toggle('active', n===2);
+}
+
+function printPage(n){
+  document.body.classList.remove('printing-page1','printing-page2');
+  document.body.classList.add('printing-page'+n);
+  // Temporarily show all columns for printing so full report is generated
+  const oldMode = currentViewMode;
+  setViewMode('all');
+  showPage(n);
+  setTimeout(()=>{ 
+    window.print(); 
+    setViewMode(oldMode); // restore user's preferred view after print dialog
+  }, 50);
+}
+
+function resetAll(){
+  let c1 = confirm('ಎಚ್ಚರಿಕೆ 1: ಎಲ್ಲಾ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಿ ಮೂಲ ಸ್ಥಿತಿಗೆ ಮರಳಿಸಲು ಹೊರಟಿದ್ದೀರಿ. ಮುಂದುವರಿಯುವುದೇ?');
+  if(!c1) return;
+  let c2 = confirm('ಎಚ್ಚರಿಕೆ 2: ನಿಮ್ಮ ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳ ದಾಖಲೆಗಳು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲ್ಪಡುತ್ತವೆ. ಖಚಿತವೇ?');
+  if(!c2) return;
+  let c3 = confirm('ಎಚ್ಚರಿಕೆ 3 (ಅಂತಿಮ): ಒಮ್ಮೆ ರೀಸೆಟ್ ಮಾಡಿದರೆ ಮರಳಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ. ನಿಜವಾಗಿಯೂ ರೀಸೆಟ್ ಮಾಡಲು ಬಯಸುವಿರಾ?');
+  if(!c3) return;
+
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  applyTopFieldsFromState();
+  renderStudents();
+  renderOutcomes();
+  saveState();
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <!-- ಇದು ಮೊಬೈಲ್‌ನಲ್ಲಿಯೂ ಡೆಸ್ಕ್‌ಟಾಪ್ ವ್ಯೂ ಬರುವುದನ್ನು ಖಚಿತಪಡಿಸುತ್ತದೆ -->
+    <meta name="viewport" content="width=1200, initial-scale=1.0">
+    <title>ನಿಮ್ಮ ಪೇಜ್ ಶೀರ್ಷಿಕೆ</title>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+<style>
+@media print{
+  .no-print{
+    display:none !important;
+  }
+}
+</style>
+
+<div class="no-print" style="text-align:center;margin:15px 0;">
+  <a href="https://bilingualmediumschools.blogspot.com/2026/04/home-page.html"
+     target="_blank"
+     style="display:inline-block;
+            background:#1565c0;
+            color:#fff;
+            text-decoration:none;
+            padding:10px 18px;
+            border-radius:8px;
+            font-weight:bold;
+            font-size:16px;">
+<br> ರಚನೆ: ಮನೋಹರ್ ಆರ್‌ ಕೆ.ಜಿ.ಎಫ್<br>
+    🌐 School Resource Centre – Click Here to Visit
+  </a>
+</div>
