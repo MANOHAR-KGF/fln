@@ -131,12 +131,18 @@
   .del-btn{
     background:none;border:none;color:var(--bb);cursor:pointer;font-size:15px;font-weight:800;line-height:1;
   }
+  
   tfoot td{font-weight:700;background:var(--paper-dark);}
   tfoot tr.sum-BB td.sumval{color:var(--bb);}
   tfoot tr.sum-B td.sumval{color:var(--b);}
   tfoot tr.sum-P td.sumval{color:var(--p);}
   tfoot tr.sum-A td.sumval{color:var(--a);}
-  tfoot .sum-label{text-align:left;padding-left:10px;}
+  tfoot .sum-label{text-align:right;padding-right:12px;}
+
+  @media print {
+    tfoot { display: table-footer-group !important; }
+    tr { page-break-inside: avoid; }
+  }
 
   .legend{
     margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.9;background:var(--paper);
@@ -252,8 +258,8 @@
             <option value="">ಆಯ್ಕೆ ಮಾಡಿ</option>
           </select>
         </div>
-        <div><label>ಶಿಕ್ಷಕರ ಹೆಸರು (ಕನ್ನಡ · 1-9)</label><input type="text" id="teacherK" placeholder="ಕನ್ನಡ ಶಿಕ್ಷಕರ ಹೆಸರು"></div>
-        <div><label>ಶಿಕ್ಷಕರ ಹೆಸರು (ಗಣಿತ · 10-17)</label><input type="text" id="teacherM" placeholder="ಗಣಿತ ಶಿಕ್ಷಕರ ಹೆಸರು"></div>
+        <div id="teacherFieldK"><label>ಶಿಕ್ಷಕರ ಹೆಸರು (ಕನ್ನಡ · 1-9)</label><input type="text" id="teacherK" placeholder="ಕನ್ನಡ ಶಿಕ್ಷಕರ ಹೆಸರು"></div>
+        <div id="teacherFieldM"><label>ಶಿಕ್ಷಕರ ಹೆಸರು (ಗಣಿತ · 10-17)</label><input type="text" id="teacherM" placeholder="ಗಣಿತ ಶಿಕ್ಷಕರ ಹೆಸರು"></div>
         <div>
           <label>ತಿಂಗಳು</label>
           <select id="month">
@@ -308,7 +314,7 @@
         R = ಸ್ವಪ್ರೇರಿತವಾಗಿ ನಿರರ್ಗಳವಾಗಿ ಓದುತ್ತಿದ್ದರೆ ಅಳಿಲುತಗೊಂಡಿಗೆ ಓದುತ್ತಿದ್ದರೆ 'R' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
         W = ಸ್ವಪ್ರೇರಿತವಾಗಿ ಕಲಿಕಾ ಫಲಗಳಿಗನುಗುಣವಾಗಿ ಬರೆಯುತ್ತಿದ್ದರೆ 'W' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
       </div>
-      <p class="hint">ಪ್ರತಿ ಕಾಲಂನ ಕೆಳಗಿನ ಒಟ್ಟು ಸಾಲುಗಳು (BB / B / P / A) ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಂತೆ ತಾನಾಗಿಯೇ ಲೆಕ್ಕ ಹಾಕಲ್ಪಡುತ್ತವೆ. ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.</p>
+      <p class="hint">ಪ್ರತಿ ಕಾಲಂನ ಕೆಳಗಿನ ಒಟ್ಟು ಸಾಲುಗಳು (BB / B / P / A) ಕೋಷ್ಟಕದ ಕೊನೆಯಲ್ಲಿ ಮಾತ್ರ ಲೆಕ್ಕ ಹಾಕಲ್ಪಡುತ್ತವೆ. ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.</p>
     </div>
   </div>
 
@@ -468,7 +474,9 @@ function setViewMode(mode){
   document.getElementById('filterKannada').classList.toggle('active-filter', mode==='kannada');
   document.getElementById('filterMath').classList.toggle('active-filter', mode==='math');
 
-  // Handle main group header row spans dynamically if needed, or toggle display via CSS classes
+  document.getElementById('teacherFieldK').style.display = (mode === 'math') ? 'none' : '';
+  document.getElementById('teacherFieldM').style.display = (mode === 'kannada') ? 'none' : '';
+
   const table = document.getElementById('dataTable');
   table.querySelectorAll('.kannada-col').forEach(el => {
     el.style.display = (mode === 'math') ? 'none' : '';
@@ -477,13 +485,14 @@ function setViewMode(mode){
     el.style.display = (mode === 'kannada') ? 'none' : '';
   });
   
-  // Toggle individual cells
   table.querySelectorAll('.col-type-kannada').forEach(el => {
     el.style.display = (mode === 'math') ? 'none' : '';
   });
   table.querySelectorAll('.col-type-math').forEach(el => {
     el.style.display = (mode === 'kannada') ? 'none' : '';
   });
+  
+  renderSummary();
 }
 
 function bindTopFields(){
@@ -550,13 +559,11 @@ function renderStudents(){
       tr.appendChild(td);
     });
     
-    // Time limit cell at the end of marks (after 17)
     const timeTd = document.createElement('td');
     timeTd.className='datecell';
     timeTd.innerHTML = `<input type="text" placeholder="ಕಾಲಮಿತಿ" value="${escapeAttr(stu.timeLimit||'')}" data-id="${stu.id}" class="timeLimitInput">`;
     tr.appendChild(timeTd);
 
-    // Delete button cell at the extreme end
     const delTd = document.createElement('td');
     delTd.innerHTML = `<button class="del-btn" title="ಅಳಿಸಿ" data-id="${stu.id}">✕</button>`;
     tr.appendChild(delTd);
@@ -566,7 +573,7 @@ function renderStudents(){
 
   bindStudentEvents();
   renderSummary();
-  setViewMode(currentViewMode); // maintain view filter state after render
+  setViewMode(currentViewMode);
 }
 
 function bindStudentEvents(){
@@ -622,6 +629,7 @@ function renderSummary(){
       const count = state.students.filter(s=>s.marks[c.n]===lv).length;
       const td = document.createElement('td');
       td.className = 'sumval col-type-' + c.type;
+      td.style.display = (currentViewMode === 'math' && c.type === 'kannada') || (currentViewMode === 'kannada' && c.type === 'math') ? 'none' : '';
       td.textContent = count>0 ? count : '';
       tr.appendChild(td);
     });
@@ -680,13 +688,10 @@ function showPage(n){
 function printPage(n){
   document.body.classList.remove('printing-page1','printing-page2');
   document.body.classList.add('printing-page'+n);
-  // Temporarily show all columns for printing so full report is generated
-  const oldMode = currentViewMode;
-  setViewMode('all');
+  // Prints exactly what the user selected/viewed on screen (Kannada only, Math only, or All)
   showPage(n);
   setTimeout(()=>{ 
     window.print(); 
-    setViewMode(oldMode); // restore user's preferred view after print dialog
   }, 50);
 }
 
@@ -710,6 +715,8 @@ window.addEventListener('load', init);
 </script>
 </body>
 </html>
+
+
 
 
 
