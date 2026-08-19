@@ -254,7 +254,7 @@
       <div class="grid grid-5">
         <div>
           <label>ತರಗತಿ</label>
-          <select id="cls">
+          <select id="cls" onchange="onClassChange()">
             <option value="">ಆಯ್ಕೆ ಮಾಡಿ</option>
           </select>
         </div>
@@ -314,7 +314,7 @@
         R = ಸ್ವಪ್ರೇರಿತವಾಗಿ ನಿರರ್ಗಳವಾಗಿ ಓದುತ್ತಿದ್ದರೆ ಅಳಿಲುತಗೊಂಡಿಗೆ ಓದುತ್ತಿದ್ದರೆ 'R' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
         W = ಸ್ವಪ್ರೇರಿತವಾಗಿ ಕಲಿಕಾ ಫಲಗಳಿಗನುಗುಣವಾಗಿ ಬರೆಯುತ್ತಿದ್ದರೆ 'W' ನಲ್ಲಿ ನಮೂದಿಸುವುದು.
       </div>
-      <p class="hint">ಪ್ರತಿ ಕಾಲಂನ ಕೆಳಗಿನ ಒಟ್ಟು ಸಾಲುಗಳು (BB / B / P / A) ಕೋಷ್ಟಕದ ಕೊನೆಯಲ್ಲಿ ಮಾತ್ರ ಲೆಕ್ಕ ಹಾಕಲ್ಪಡುತ್ತವೆ. ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.</p>
+      <p class="hint">ಪ್ರತಿ ಕಾಲಂನ ಕೆಳಗಿನ ಒಟ್ಟು ಸಾಲುಗಳು (BB / B / P / A) ಆಯ್ಕೆ ಮಾಡಿದ ತರಗತಿಗೆ ಅನುಗುಣವಾಗಿ ಕೊನೆಯಲ್ಲಿ ಲೆಕ್ಕ ಹಾಕಲ್ಪಡುತ್ತವೆ.</p>
     </div>
   </div>
 
@@ -388,18 +388,28 @@ const MATH_OUTCOMES = [
  {code:'17-N', text:'100 ರವರೆಗಿನ ಸಂಖ್ಯೆಗಳನ್ನು ಮುಂದಕ್ಕೆ ಮತ್ತು ಹಿಂದಕ್ಕೆ ಎಣಿಸುವರು (ಮೂಲ ದಾಖಲೆಯಲ್ಲಿ ಭಾಗಶಃ ಅಸ್ಪಷ್ಟ — ಪರಿಶೀಲಿಸಿ)'}
 ];
 
-const STORAGE_KEY = 'fln_tracker_state_v1';
+const STORAGE_KEY = 'fln_tracker_state_v2';
 let state = null;
 let currentViewMode = 'all'; // 'all', 'kannada', 'math'
 
 function defaultState(){
   return {
     school:{name:'',cluster:'',taluk:'',district:'',year:''},
-    cls:'', month:'', teacherK:'', teacherM:'', enrolled:'', achieved:'', recordDate:'',
-    students: Array.from({length:10}, (_,i)=>({id:'s'+(i+1), name:'', marks:{}, timeLimit:''})),
+    classesData: {}, // stores students and fields per class
     outcomesHead:{name:'',cluster:'',year:''},
     outcomesText:{k:KANNADA_OUTCOMES.map(o=>o.text), m:MATH_OUTCOMES.map(o=>o.text)}
   };
+}
+
+function getClassData(cls){
+  if(!cls) return null;
+  if(!state.classesData[cls]){
+    state.classesData[cls] = {
+      month:'', teacherK:'', teacherM:'', enrolled:'', achieved:'', recordDate:'',
+      students: Array.from({length:5}, (_,i)=>({id:'s'+(i+1), name:'', marks:{}, timeLimit:''}))
+    };
+  }
+  return state.classesData[cls];
 }
 
 function loadState(){
@@ -435,15 +445,22 @@ function init(){
   buildClassOptions();
   buildHeaderRows();
   bindTopFields();
-  renderStudents();
   renderOutcomes();
   bindOutcomeHeadFields();
-  applyTopFieldsFromState();
+  applySchoolFieldsFromState();
+  
+  // Select first class by default if available
+  const clsSel = document.getElementById('cls');
+  if(clsSel.options.length > 1){
+    clsSel.selectedIndex = 1;
+  }
+  onClassChange();
   setViewMode('all');
 }
 
 function buildClassOptions(){
   const sel = document.getElementById('cls');
+  sel.innerHTML = '<option value="">ಆಯ್ಕೆ ಮಾಡಿ</option>';
   for(let i=1;i<=10;i++){
     const opt = document.createElement('option');
     opt.value=i; opt.textContent = i+'ನೇ ತರಗತಿ';
@@ -504,32 +521,53 @@ function bindTopFields(){
     const el = document.getElementById(id);
     el.addEventListener('input', ()=>{ state[grp][key]=el.value; saveState(); });
   });
-  ['cls','teacherK','teacherM','month','enrolled','achieved','recordDate'].forEach(id=>{
+
+  ['teacherK','teacherM','month','enrolled','achieved','recordDate'].forEach(id=>{
     const el = document.getElementById(id);
-    const stateKey = id;
     el.addEventListener(el.tagName==='SELECT' || el.type==='date' ? 'change' : 'input', ()=>{
-      state[stateKey] = el.value; saveState();
+      const cls = document.getElementById('cls').value;
+      if(!cls) return;
+      let cData = getClassData(cls);
+      cData[id] = el.value;
+      saveState();
     });
   });
 }
 
-function applyTopFieldsFromState(){
+function applySchoolFieldsFromState(){
   document.getElementById('schName').value = state.school.name||'';
   document.getElementById('schCluster').value = state.school.cluster||'';
   document.getElementById('schTaluk').value = state.school.taluk||'';
   document.getElementById('schDistrict').value = state.school.district||'';
   document.getElementById('schYear').value = state.school.year||'';
-  document.getElementById('cls').value = state.cls||'';
-  document.getElementById('teacherK').value = state.teacherK||'';
-  document.getElementById('teacherM').value = state.teacherM||'';
-  document.getElementById('month').value = state.month||'';
-  document.getElementById('enrolled').value = state.enrolled||'';
-  document.getElementById('achieved').value = state.achieved||'';
-  document.getElementById('recordDate').value = state.recordDate||'';
 
   document.getElementById('o_schName').value = state.outcomesHead.name||'';
   document.getElementById('o_schCluster').value = state.outcomesHead.cluster||'';
   document.getElementById('o_schYear').value = state.outcomesHead.year||'';
+}
+
+function onClassChange(){
+  const cls = document.getElementById('cls').value;
+  if(!cls){
+    document.getElementById('teacherK').value = '';
+    document.getElementById('teacherM').value = '';
+    document.getElementById('month').value = '';
+    document.getElementById('enrolled').value = '';
+    document.getElementById('achieved').value = '';
+    document.getElementById('recordDate').value = '';
+    document.getElementById('studentBody').innerHTML = '';
+    renderSummary();
+    return;
+  }
+  let cData = getClassData(cls);
+  document.getElementById('teacherK').value = cData.teacherK || '';
+  document.getElementById('teacherM').value = cData.teacherM || '';
+  document.getElementById('month').value = cData.month || '';
+  document.getElementById('enrolled').value = cData.enrolled || '';
+  document.getElementById('achieved').value = cData.achieved || '';
+  document.getElementById('recordDate').value = cData.recordDate || '';
+  
+  renderStudents();
 }
 
 function bindOutcomeHeadFields(){
@@ -541,10 +579,18 @@ function bindOutcomeHeadFields(){
 }
 
 /* ============ STUDENT TABLE ============ */
+function getCurrentStudents(){
+  const cls = document.getElementById('cls').value;
+  if(!cls) return [];
+  return getClassData(cls).students;
+}
+
 function renderStudents(){
   const tbody = document.getElementById('studentBody');
   tbody.innerHTML='';
-  state.students.forEach((stu, idx)=>{
+  const students = getCurrentStudents();
+  
+  students.forEach((stu, idx)=>{
     const tr = document.createElement('tr');
     tr.className='stu-row';
     tr.innerHTML = `<td class="col-serial">${idx+1}</td>
@@ -580,15 +626,19 @@ function bindStudentEvents(){
   document.querySelectorAll('.nameInput').forEach(el=>{
     el.addEventListener('input', ()=>{
       const stu = findStudent(el.dataset.id);
-      stu.name = el.value; saveState();
+      if(stu){ stu.name = el.value; saveState(); }
     });
   });
   document.querySelectorAll('.timeLimitInput').forEach(el=>{
-    el.addEventListener('input', ()=>{ findStudent(el.dataset.id).timeLimit = el.value; saveState(); });
+    el.addEventListener('input', ()=>{
+      const stu = findStudent(el.dataset.id);
+      if(stu){ stu.timeLimit = el.value; saveState(); }
+    });
   });
   document.querySelectorAll('.markSelect').forEach(el=>{
     el.addEventListener('change', ()=>{
       const stu = findStudent(el.dataset.id);
+      if(!stu) return;
       const col = el.dataset.col;
       if(el.value===''){ delete stu.marks[col]; } else { stu.marks[col] = el.value; }
       el.className = 'markSelect mk-'+(el.value||'empty');
@@ -598,19 +648,31 @@ function bindStudentEvents(){
   });
   document.querySelectorAll('.del-btn').forEach(el=>{
     el.addEventListener('click', ()=>{
+      const cls = document.getElementById('cls').value;
+      if(!cls) return;
       if(!confirm('ಈ ವಿದ್ಯಾರ್ಥಿಯ ಸಾಲನ್ನು ಅಳಿಸಬೇಕೆ?')) return;
-      state.students = state.students.filter(s=>s.id!==el.dataset.id);
+      let cData = getClassData(cls);
+      cData.students = cData.students.filter(s=>s.id!==el.dataset.id);
       saveState();
       renderStudents();
     });
   });
 }
 
-function findStudent(id){ return state.students.find(s=>s.id===id); }
+function findStudent(id){
+  const students = getCurrentStudents();
+  return students.find(s=>s.id===id);
+}
 
 function addStudent(){
-  const nextNo = state.students.length+1;
-  state.students.push({id:'s'+Date.now()+nextNo, name:'', marks:{}, timeLimit:''});
+  const cls = document.getElementById('cls').value;
+  if(!cls){
+    alert('ದಯವಿಟ್ಟು ಮೊದಲು ತರಗತಿಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ!');
+    return;
+  }
+  let cData = getClassData(cls);
+  const nextNo = cData.students.length+1;
+  cData.students.push({id:'s'+Date.now()+nextNo, name:'', marks:{}, timeLimit:''});
   saveState();
   renderStudents();
 }
@@ -618,7 +680,9 @@ function addStudent(){
 function renderSummary(){
   const foot = document.getElementById('summaryFoot');
   foot.innerHTML='';
+  const students = getCurrentStudents();
   const levelsToSum = ['BB','B','P','A'];
+  
   levelsToSum.forEach(lv=>{
     const tr = document.createElement('tr');
     tr.className='sum-'+lv;
@@ -626,7 +690,7 @@ function renderSummary(){
     labelTd.colSpan=2; labelTd.className='sum-label'; labelTd.textContent='ಒಟ್ಟು '+lv;
     tr.appendChild(labelTd);
     COLS.forEach(c=>{
-      const count = state.students.filter(s=>s.marks[c.n]===lv).length;
+      const count = students.filter(s=>s.marks[c.n]===lv).length;
       const td = document.createElement('td');
       td.className = 'sumval col-type-' + c.type;
       td.style.display = (currentViewMode === 'math' && c.type === 'kannada') || (currentViewMode === 'kannada' && c.type === 'math') ? 'none' : '';
@@ -688,7 +752,6 @@ function showPage(n){
 function printPage(n){
   document.body.classList.remove('printing-page1','printing-page2');
   document.body.classList.add('printing-page'+n);
-  // Prints exactly what the user selected/viewed on screen (Kannada only, Math only, or All)
   showPage(n);
   setTimeout(()=>{ 
     window.print(); 
@@ -698,15 +761,17 @@ function printPage(n){
 function resetAll(){
   let c1 = confirm('ಎಚ್ಚರಿಕೆ 1: ಎಲ್ಲಾ ಮಾಹಿತಿಯನ್ನು ಅಳಿಸಿ ಮೂಲ ಸ್ಥಿತಿಗೆ ಮರಳಿಸಲು ಹೊರಟಿದ್ದೀರಿ. ಮುಂದುವರಿಯುವುದೇ?');
   if(!c1) return;
-  let c2 = confirm('ಎಚ್ಚರಿಕೆ 2: ನಿಮ್ಮ ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳ ದಾಖಲೆಗಳು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲ್ಪಡುತ್ತವೆ. ಖಚಿತವೇ?');
+  let c2 = confirm('ಎಚ್ಚರಿಕೆ 2: ನಿಮ್ಮ ಎಲ್ಲಾ ತರಗತಿಗಳ ವಿದ್ಯಾರ್ಥಿಗಳ ದಾಖಲೆಗಳು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲ್ಪಡುತ್ತವೆ. ಖಚಿತವೇ?');
   if(!c2) return;
   let c3 = confirm('ಎಚ್ಚರಿಕೆ 3 (ಅಂತಿಮ): ಒಮ್ಮೆ ರೀಸೆಟ್ ಮಾಡಿದರೆ ಮರಳಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ. ನಿಜವಾಗಿಯೂ ರೀಸೆಟ್ ಮಾಡಲು ಬಯಸುವಿರಾ?');
   if(!c3) return;
 
   localStorage.removeItem(STORAGE_KEY);
   state = defaultState();
-  applyTopFieldsFromState();
-  renderStudents();
+  applySchoolFieldsFromState();
+  buildClassOptions();
+  document.getElementById('cls').value = '';
+  onClassChange();
   renderOutcomes();
   saveState();
 }
@@ -715,6 +780,20 @@ window.addEventListener('load', init);
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
